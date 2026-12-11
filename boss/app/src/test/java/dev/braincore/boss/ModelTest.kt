@@ -14,6 +14,7 @@ class ModelTest {
     private val cardText = """
         <!-- card -->
         ### Which subtitle preset should be the default?
+        Context: New projects get one subtitle look; most users never change it.
         Options: Pop | Glide |  Reveal | Bar
         Recommend: Pop, it reads best on a phone
 
@@ -40,8 +41,10 @@ class ModelTest {
         assertEquals("Which subtitle preset should be the default?", c.question)
         assertEquals(listOf("Pop", "Glide", "Reveal", "Bar"), c.options)
         assertEquals("Pop, it reads best on a phone", c.recommend)
+        assertEquals("New projects get one subtitle look; most users never change it.", c.context)
         assertTrue(c.rest.startsWith("- **Pop**"))
         assertEquals(listOf("Yes", "No"), parseCard("### OK?").choices)
+        assertEquals("", parseCard("### OK?").context)
     }
 
     @Test fun currentCardIsTheLatestUnanswered() {

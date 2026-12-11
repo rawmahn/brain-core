@@ -838,7 +838,7 @@ fun recommends(card: Card, option: String): Boolean {
     return r.length == option.length || !r[option.length].isLetterOrDigit()
 }
 
-/** The slide: the question, the recommendation, the evidence, then the answer. */
+/** The slide: the context, the question, the recommendation, the evidence, then the answer. */
 @Composable
 internal fun DecisionCard(card: Card, busy: Boolean, onAnswer: (String?, String) -> Unit, onAsk: (String) -> Unit) {
     var choice by rememberSaveable(card.question) { mutableStateOf<String?>(null) }
@@ -851,6 +851,7 @@ internal fun DecisionCard(card: Card, busy: Boolean, onAnswer: (String?, String)
         Column {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("YOUR DECISION", style = Overline, color = c.tertiary)
+                if (card.context.isNotBlank()) Text(card.context, style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
                 Text(card.question, style = MaterialTheme.typography.headlineSmall)
                 if (card.recommend.isNotBlank()) Row(
                     Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).background(c.primaryContainer).padding(12.dp),

@@ -28,6 +28,7 @@ class FixturesTest {
         assertEquals(name, c.getString("question"), card.question)
         assertEquals(name, c.getJSONArray("options").strings(), card.options)
         assertEquals(name, c.getString("recommend"), card.recommend)
+        assertEquals(name, c.getString("context"), card.context)
     }
 
     @Test fun status() = cases("status").forEach { c ->

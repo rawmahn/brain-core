@@ -77,8 +77,8 @@ data class Comment(val id: Long, val author: String, val body: String, val creat
         get() = body.trimStart().removePrefix(CARD_MARK).removePrefix(ANSWER_MARK).removePrefix(QUESTION_MARK).trim()
 }
 
-/** A decision card: the question, the answers to pick from (empty = Yes / No), a recommendation, and the rest as markdown. */
-data class Card(val question: String, val options: List<String>, val recommend: String, val rest: String) {
+/** A decision card: the question, the answers to pick from (empty = Yes / No), a recommendation, the rest as markdown, and the context that leads into the question. */
+data class Card(val question: String, val options: List<String>, val recommend: String, val rest: String, val context: String = "") {
     val choices: List<String> get() = options.ifEmpty { listOf("Yes", "No") }
 }
 
@@ -89,6 +89,7 @@ fun parseCard(text: String): Card {
     var question = ""
     var options = emptyList<String>()
     var recommend = ""
+    var context = ""
     val rest = mutableListOf<String>()
     for (line in text.removePrefix(CARD_MARK).trim().lines()) {
         val t = line.trim()
@@ -97,10 +98,11 @@ fun parseCard(text: String): Card {
             options.isEmpty() && t.startsWith("Options:") ->
                 options = t.removePrefix("Options:").split("|").map { it.trim() }.filter { it.isNotEmpty() }
             recommend.isEmpty() && t.startsWith("Recommend:") -> recommend = t.removePrefix("Recommend:").trim()
+            context.isEmpty() && t.startsWith("Context:") -> context = t.removePrefix("Context:").trim()
             else -> rest += line
         }
     }
-    return Card(question, options, recommend, rest.joinToString("\n").trim())
+    return Card(question, options, recommend, rest.joinToString("\n").trim(), context)
 }
 
 /**
