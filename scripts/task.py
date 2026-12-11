@@ -138,7 +138,7 @@ def queue_filter(a):
 
 WORKERS = engines()
 CARD = "<!-- card -->"  # marks a decision card comment (see core/MANUAL.md, "Decision card")
-CARD_WORDS, CARD_BULLETS = 120, 5
+CARD_WORDS, CARD_BULLETS = 150, 5
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 BODY = """## Goal
 
@@ -468,6 +468,9 @@ def read_card(path):
     lines = [l for l in text.splitlines() if l.strip()]
     if not lines or not lines[0].startswith("### "):
         raise SystemExit("card: the first line must be the question, as `### <question>`")
+    if not any(l.startswith("Context:") and l[8:].strip() for l in lines[1:]):
+        raise SystemExit("card: add a `Context:` line after the question: 1-3 sentences on what the work is for, "
+                         "where it stands and why it needs the owner now (core/MANUAL.md, decision cards)")
     words = len(re.sub(r"\]\([^)]*\)|https?://\S+|[#*`>|_-]", " ", text).split())
     bullets = sum(1 for l in lines if re.match(r"\s*[-*] ", l))
     if words > CARD_WORDS or bullets > CARD_BULLETS:

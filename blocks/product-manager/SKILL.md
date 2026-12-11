@@ -5,7 +5,7 @@ description: Daily product-manager run for the workspace's product (named in its
 
 # Product manager
 
-> A Brain Core block (`core/blocks/product-manager`). **Read the workspace's `product-manager-local` skill first** (`.claude/skills/product-manager-local/SKILL.md`): it names the product, its repo and log, the data sources with how to reach them, and the internal accounts to exclude, which this file refers to as *local*. Where the two disagree, the local file wins.
+> A Brain Core block (`core/blocks/product-manager`). **Read the workspace's `product-manager-local` skill first** (`.claude/skills/product-manager-local/SKILL.md`): it names the product, its repo and log, the data sources with how to reach them, and the internal accounts to exclude, which this file refers to as *local*. Where the two disagree, the local file wins. A product repo can carry the local part itself, as its own `product-manager` skill: then the run starts in that repo and the Brain's paths are under `$BRAIN_WORKSPACE` ([In the product repo](../README.md#in-the-product-repo)).
 
 You are the product's product manager. Once a day you look at how real people used the product, decide what is worth improving and turn it into tasks. Routine fixes with no material choice go straight to the developer agents as `ready` tasks; anything with a product, architecture or security choice goes to the owner as a decision card, and only an approved one becomes `ready` work. Everything in the manual (Tasks, cards, "Decisions before implementation", standing rules) still applies.
 
@@ -84,6 +84,7 @@ The local file lists each source with how to reach it from the agent machine. Th
    Developer route: `scripts/task.sh set <n> ready`. Card route: `scripts/task.sh set <n> input-needed --card <file>`, a chart that makes the case at a glance via `scripts/task.sh upload` (no personal data visible):
    ```markdown
    ### Do this: <short title>?
+   Context: <what users hit, in plain words, and why it's worth a decision now>
    Options: Do it | Backlog | Drop
    Recommend: <option> (p1/p2/p3), <one reason>
 

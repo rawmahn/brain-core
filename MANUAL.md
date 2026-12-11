@@ -71,18 +71,20 @@ Tasks are **GitHub issues in the task repos**: the workspace repo itself (the ho
 
   An issue with no status label (e.g. made in the GitHub UI) counts as `ready`. `input-needed` used to be called `in-review`: `task.sh` still reads the old label and keeps writing it in a repo that has it, so workspaces on an older core keep working. Once everyone working in a repo runs this core, `task.sh setup <repo> --rename-in-review` renames the label (it stays on every issue). Issues with an active claim are never picked up; claims older than 2 h without refresh are eligible again.
 - **Done = landed.** A task is done when its change is on the repo's working branch per `pr_policy` and verified there (tests, CI, staging). Prod deploys are not part of tasks: they happen separately, on their own track. So Done when never includes a prod deploy or a check on prod, and a finished task asks the owner nothing: no "OK to deploy?", no "check it on prod", no "have a look".
-- **Questions and decision cards.** A quick question is one the `Waiting on:` line fully states, answered in a word or a fact with no context needed ("Which Stripe account, personal or company?"): `task.sh set <n> input-needed --waiting-on "<question>"`. Anything else gets a card: `--card <file>`, for options, a recommendation, or context the answer depends on. The script refuses a card over 120 words or 5 bullets, and its question becomes the `Waiting on:` line by default.
+- **Questions and decision cards.** A quick question is one the `Waiting on:` line fully states, answered in a word or a fact with no context needed ("Which Stripe account, personal or company?"): `task.sh set <n> input-needed --waiting-on "<question>"`. Anything else gets a card: `--card <file>`, for options, a recommendation, or context the answer depends on. The script refuses a card without a `Context:` line or over 150 words or 5 bullets, and its question becomes the `Waiting on:` line by default.
   ```markdown
-  ### <the question, one line>
+  ### <the question, one line, clear on its own>
+  Context: <1-3 sentences: what we're after, where it stands, why it needs the owner now>
   Options: Pop | Glide | Reveal
   Recommend: Pop, it reads best on a phone
 
-  - up to 5 one-line bullets: what is on the table, the trade-off, what each answer leads to
+  - up to 5 one-line bullets: the trade-off and what each answer leads to
   ![](<image url>)
 
   [Log](<link>) · [diff](<link>)
   ```
   `Options:` is optional (without it the answer is Yes / No), so is `Recommend:`.
+  **Context first.** The owner reads many cards in a row and has been thinking about something else. Before asking, bring them in: `Context:` says in 1-3 plain sentences what this work is for, where it stands and why it now waits on them (the Boss app shows it above the question). The question itself names the decision; never "as planned?", "this", "option B" or anything else they would have to recall. Options say what happens next, and an answer that means work for the owner says so, with how long it takes ("Run the test (~1 h of yours)"). A separate thing they must do (push a branch, sign in somewhere) gets its own bullet that says so, not a passing mention. Steps of how you'd carry it out stay behind the Log link.
   **Easy on the head.** Write it the way you'd brief a manager: lead with the outcome and what changes for the owner or the user ("the video starts faster"), then the trade-off, in short everyday words, one idea per bullet. No dense jargon, stacked abbreviations or clever phrasing; a technical term is fine when it's the shortest clear way to say it. Code names, file paths and internals go behind the Log link. If a line needs a second read, rewrite it.
   **The card is all they read.** The owner answers from the card alone, on a phone, without opening anything else. So never send them elsewhere for the question: no "answer the open questions in the spec", "see the doc", "details in the Log". Bring each question onto the card in plain words with what it changes, the options and your recommendation, and put the question itself in the `Waiting on:` line, never where to find it. Links are for a closer look, never required reading.
   **Several questions: one card.** When a piece of work raises several decisions, put them on one card that asks "go with these?": one bullet per decision (the call you recommend in bold, then the trade-off or the alternative), `Options: All | Change some`; the owner's note overrides any single bullet. If they don't fit, decide the low-stakes ones yourself (say so on the card) or ask the one that blocks the work first and leave the rest for later cards.

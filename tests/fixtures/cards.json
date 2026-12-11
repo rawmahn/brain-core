@@ -1,10 +1,11 @@
 {
-  "about": "Decision cards (MANUAL.md, 'Questions and decision cards'). card: the file given to `task.sh ... --card`, one string per line. valid: task.py's read_card accepts it (heading first, at most 120 words and 5 bullets; link targets and URLs don't count). question / options / recommend: what the Boss app shows (Model.kt parseCard); task.py's question is checked too when valid.",
+  "about": "Decision cards (MANUAL.md, 'Questions and decision cards'). card: the file given to `task.sh ... --card`, one string per line. valid: task.py's read_card accepts it (heading first, a non-empty `Context:` line, at most 150 words and 5 bullets; link targets and URLs don't count). question / options / recommend / context: what the Boss app shows (Model.kt parseCard); task.py's question is checked too when valid.",
   "cases": [
     {
       "name": "full card",
       "card": [
         "### Which subtitle preset should be the default?",
+        "Context: New projects get one subtitle look; most users never change it.",
         "Options: Pop | Glide |  Reveal | Bar",
         "Recommend: Pop, it reads best on a phone",
         "",
@@ -15,83 +16,178 @@
       ],
       "valid": true,
       "question": "Which subtitle preset should be the default?",
-      "options": ["Pop", "Glide", "Reveal", "Bar"],
-      "recommend": "Pop, it reads best on a phone"
+      "options": [
+        "Pop",
+        "Glide",
+        "Reveal",
+        "Bar"
+      ],
+      "recommend": "Pop, it reads best on a phone",
+      "context": "New projects get one subtitle look; most users never change it."
     },
     {
       "name": "no options means yes / no",
-      "card": ["### Ship the new onboarding?", "", "- Sign-ups take one screen less"],
+      "card": [
+        "### Ship the new onboarding?",
+        "Context: The shorter onboarding passed tests on staging.",
+        "",
+        "- Sign-ups take one screen less"
+      ],
       "valid": true,
       "question": "Ship the new onboarding?",
       "options": [],
-      "recommend": ""
+      "recommend": "",
+      "context": "The shorter onboarding passed tests on staging."
     },
     {
       "name": "empty options are dropped",
-      "card": ["### Which account?", "Options: Personal || Company |", "Recommend: Company"],
+      "card": [
+        "### Which account?",
+        "Context: Invoices need one billing account.",
+        "Options: Personal || Company |",
+        "Recommend: Company"
+      ],
       "valid": true,
       "question": "Which account?",
-      "options": ["Personal", "Company"],
-      "recommend": "Company"
+      "options": [
+        "Personal",
+        "Company"
+      ],
+      "recommend": "Company",
+      "context": "Invoices need one billing account."
     },
     {
       "name": "blank lines before the heading are fine",
-      "card": ["", "", "### Keep the old export?", "Options: Keep | Drop"],
+      "card": [
+        "",
+        "",
+        "### Keep the old export?",
+        "Context: The new export covers everything the old one did.",
+        "Options: Keep | Drop"
+      ],
       "valid": true,
       "question": "Keep the old export?",
-      "options": ["Keep", "Drop"],
-      "recommend": ""
+      "options": [
+        "Keep",
+        "Drop"
+      ],
+      "recommend": "",
+      "context": "The new export covers everything the old one did."
+    },
+    {
+      "name": "no context",
+      "card": [
+        "### Run the comparison as planned?",
+        "Options: Run it | Skip",
+        "- 4 prompts x 3 trials per arm"
+      ],
+      "valid": false,
+      "question": "Run the comparison as planned?",
+      "options": [
+        "Run it",
+        "Skip"
+      ],
+      "recommend": "",
+      "context": ""
+    },
+    {
+      "name": "empty context",
+      "card": [
+        "### Which one?",
+        "Context:",
+        "Options: A | B"
+      ],
+      "valid": false,
+      "question": "Which one?",
+      "options": [
+        "A",
+        "B"
+      ],
+      "recommend": "",
+      "context": ""
     },
     {
       "name": "no heading",
-      "card": ["Which one do we keep?", "Options: A | B"],
+      "card": [
+        "Which one do we keep?",
+        "Options: A | B"
+      ],
       "valid": false,
       "question": "",
-      "options": ["A", "B"],
-      "recommend": ""
+      "options": [
+        "A",
+        "B"
+      ],
+      "recommend": "",
+      "context": ""
     },
     {
       "name": "text before the heading",
-      "card": ["Context first.", "### Which one?", "Options: A | B"],
+      "card": [
+        "Context first.",
+        "### Which one?",
+        "Options: A | B"
+      ],
       "valid": false,
       "question": "Which one?",
-      "options": ["A", "B"],
-      "recommend": ""
+      "options": [
+        "A",
+        "B"
+      ],
+      "recommend": "",
+      "context": ""
     },
     {
       "name": "six bullets",
-      "card": ["### Go with these?", "Options: All | Change some", "- one", "- two", "- three", "* four", "- five", "  - six"],
+      "card": [
+        "### Go with these?",
+        "Options: All | Change some",
+        "- one",
+        "- two",
+        "- three",
+        "* four",
+        "- five",
+        "  - six"
+      ],
       "valid": false,
       "question": "Go with these?",
-      "options": ["All", "Change some"],
-      "recommend": ""
+      "options": [
+        "All",
+        "Change some"
+      ],
+      "recommend": "",
+      "context": ""
     },
     {
-      "name": "121 words",
+      "name": "151 words",
       "card": [
         "### Too long?",
-        "one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten",
-        "one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten",
-        "one two three four five six seven eight nine ten one two three four five six seven eight nine"
+        "Context: w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9",
+        "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9",
+        "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9",
+        "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7"
       ],
       "valid": false,
       "question": "Too long?",
       "options": [],
-      "recommend": ""
+      "recommend": "",
+      "context": "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9"
     },
     {
-      "name": "120 words with links: targets and URLs don't count",
+      "name": "150 words with links: targets and URLs don't count",
       "card": [
         "### Long but fine?",
-        "one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten",
-        "one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six seven eight nine ten",
-        "one two three four five six seven eight nine ten one two three four five",
+        "Context: w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9",
+        "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9",
+        "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9",
+        "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3",
         "![](https://github.com/alex/brain/raw/cards/9/a.png) [Log](https://github.com/alex/brain/issues/9) https://example.com/a/very/long/path"
       ],
       "valid": true,
       "question": "Long but fine?",
       "options": [],
-      "recommend": ""
+      "recommend": "",
+      "context": "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9 w0 w1 w2 w3 w4 w5 w6 w7 w8 w9"
     }
   ]
 }

@@ -159,11 +159,18 @@ class InputNeededTests(unittest.TestCase):
 
     def test_cli_still_uses_the_card_question(self):
         args = ["task.sh", "set", "5", "input-needed", "--card", "-"]
-        with patch.object(task.sys, "argv", args), patch.object(task.sys, "stdin", io.StringIO("### Which version?\n")), patch.object(task, "cmd_set") as run:
+        with patch.object(task.sys, "argv", args), patch.object(task.sys, "stdin", io.StringIO("### Which version?\nContext: Two builds pass; one ships.\n")), patch.object(task, "cmd_set") as run:
             task.main()
         parsed = run.call_args.args[0]
         self.assertEqual(parsed.waiting_on, "Which version?")
-        self.assertEqual(parsed.card, "### Which version?")
+        self.assertEqual(parsed.card, "### Which version?\nContext: Two builds pass; one ships.")
+
+    def test_card_without_context_is_refused(self):
+        args = ["task.sh", "set", "5", "input-needed", "--card", "-"]
+        with patch.object(task.sys, "argv", args), patch.object(task.sys, "stdin", io.StringIO("### Which version?\nOptions: A | B\n")), patch.object(task, "cmd_set"):
+            with self.assertRaises(SystemExit) as e:
+                task.main()
+        self.assertIn("Context:", str(e.exception))
 
     def test_unrenamed_repo_keeps_getting_in_review(self):
         api, calls = self.patch_call(["in-review", "ready"])
