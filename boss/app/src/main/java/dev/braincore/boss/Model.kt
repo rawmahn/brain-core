@@ -200,7 +200,10 @@ val Issue.workstreams: List<String> get() {
  * `ws:` label stay), empty shows everything. The same format as `filter:` in everyday's workers.yaml, which decides
  * what Autopilot and the orchestrator pick (`matches` in everyday's core/scripts/task.py). Change both together.
  */
-fun Issue.matches(filter: Set<String>): Boolean {
+fun Issue.matches(filter: Set<String>): Boolean = matchesFilter(workstreams, filter)
+
+/** The same filter for anything with workstreams (a decision in the feed). */
+fun matchesFilter(workstreams: List<String>, filter: Set<String>): Boolean {
     val only = filter.filterNot { it.startsWith("-") }
     val hidden = filter.filter { it.startsWith("-") }.map { it.drop(1) }
     return (only.isEmpty() || workstreams.any { it in only }) && workstreams.none { it in hidden }

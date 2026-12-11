@@ -409,6 +409,40 @@ class ScreenshotTest {
             deadline = "2026-11-12T06:10:00Z", engine = "antigravity"),
     )
 
+    private val sampleDecisions = listOf(
+        DecisionEntry("alex/studio", "20261114-cccccc", "2026-11-14", "Export renders in parallel chunks",
+            "A 3-minute video took 9 minutes in one pass; chunks bring it under 3.", "agent:autopilot", "studio#42",
+            supersedes = "20261102-dddddd", links = listOf(RunLink("Card", "https://github.com/alex/studio/issues/42"))),
+        DecisionEntry("alex/brain", "20261113-aaaaaa", "2026-11-13", "Subtitles default to the Pop preset",
+            "It reads best on a phone and stays calm on pastel accents.", "alex", "36", ws = listOf("design")),
+        DecisionEntry("alex/studio", "20261110-eeeeee", "2026-11-10", "Free plan keeps 3 exports a month",
+            "Most free users export once or twice; the cap only stops bulk use.", "agent:pm"),
+        DecisionEntry("alex/studio", "20261102-dddddd", "2026-11-02", "Export renders in one pass", "Simplest to ship first.",
+            "sam", "studio#42"),
+    )
+
+    @Test fun decisions() = shoot("decisions") {
+        Column {
+            Box(Modifier.weight(1f)) {
+                DecisionsContent(sampleDecisions, false, "", {}, {}, {}, {}, homeRepo = "alex/brain",
+                    repos = listOf(TaskRepo("studio", "alex/studio")))
+            }
+            OverviewNavigation("Decisions") {}
+        }
+    }
+
+    @Test fun decisionsAgentsOnlyAndOpensTheTask() {
+        var opened = ""
+        shoot("decisions-agents") {
+            DecisionsContent(sampleDecisions, false, "", {}, {}, { opened = it }, {}, homeRepo = "alex/brain",
+                repos = listOf(TaskRepo("studio", "alex/studio")), who = "agents")
+        }
+        rule.onNodeWithText("Free plan keeps 3 exports a month").assertIsDisplayed()
+        rule.onNodeWithText("Subtitles default to the Pop preset").assertDoesNotExist()
+        rule.onNodeWithText("Export renders in parallel chunks").performClick()
+        assertEquals("alex/studio#42", opened)
+    }
+
     @Test fun activityWeek() = shoot("activity-week") {
         ActivityContent(sampleRuns, emptyMap(), emptySet(), overviewNow, false, "", {}, {}, {}, {}, days = 7)
     }
