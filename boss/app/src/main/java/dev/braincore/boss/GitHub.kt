@@ -112,13 +112,29 @@ class GitHub(
         call("POST", "issues/$n/comments", JSONObject().put("body", body))
     }
 
-    /** Same effect as `scripts/task.sh set <n> <status>`: swap the label, close/reopen, rewrite the Waiting on lines. */
-    suspend fun setStatus(issue: Issue, status: String, waitingOn: String? = null, checkAfter: String? = null) {
+    /**
+     * Same effect as `scripts/task.sh set <n> <status>`: swap the label, close/reopen, rewrite the Waiting on lines.
+     * [assignees], when given, replaces whose task it is in the same write.
+     */
+    suspend fun setStatus(
+        issue: Issue, status: String, waitingOn: String? = null, checkAfter: String? = null, assignees: List<String>? = null,
+    ) {
         val change = statusChange(issue, status, waitingOn, checkAfter)
         val patch = JSONObject().put("body", change.body).put("labels", JSONArray(change.labels))
         change.state?.let { patch.put("state", it) }
         change.stateReason?.let { patch.put("state_reason", it) }
+        assignees?.let { patch.put("assignees", JSONArray(it)) }
         call("PATCH", "issues/${issue.number}", patch)
+    }
+
+    /**
+     * The owner's reply to a card ([text]: an answer or question comment): post it, move the issue to ready and, when a
+     * collaborator asked the card, give the task back to them (see [handBackTo]) so it leaves the owner's agent queue.
+     */
+    suspend fun reply(issue: Issue, text: String, me: String) {
+        val back = handBackTo(comments(issue.number), me)
+        comment(issue.number, text)
+        setStatus(issue, "ready", assignees = back?.let { listOf(it) })
     }
 
     /** A file on the default branch, and the blob sha a later [putFile] must name. */

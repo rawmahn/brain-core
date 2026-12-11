@@ -298,16 +298,10 @@ private fun DetailScreen(key: String, onBack: () -> Unit) {
         onOpenGitHub = { issue?.let { uri.openUri(it.url) } },
         onReload = { scope.launch { load() } },
         onAnswer = { card, choice, note ->
-            act("Answer sent") { gh, fresh ->
-                gh.comment(number, answerComment(card.question, choice, note))
-                gh.setStatus(fresh, "ready")
-            }
+            act("Answer sent") { gh, fresh -> gh.reply(fresh, answerComment(card.question, choice, note), Store.owner(ctx)) }
         },
         onAsk = { card, text ->
-            act("Question sent") { gh, fresh ->
-                gh.comment(number, questionComment(card.question, text))
-                gh.setStatus(fresh, "ready")
-            }
+            act("Question sent") { gh, fresh -> gh.reply(fresh, questionComment(card.question, text), Store.owner(ctx)) }
         },
     )
 

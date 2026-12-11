@@ -80,6 +80,8 @@ Android app and home-screen widget for your Brain's task queue: GitHub issues wi
     to zoom, drag to pan. ×, Back, or a tap while not zoomed returns to the task.
   - **Send** posts `<!-- answer -->` with the question quoted and moves the issue to `ready`.
   - **Ask instead** posts `<!-- question -->`; the agent answers with a new card and sets `input-needed` again.
+  - Either one hands the task back: when someone else (a collaborator) posted the card, the issue is assigned to
+    them in the same write, so it leaves your agents' queue. Your own agents' cards keep their assignees.
   - **Move to…** (menu) changes the status to ready, on-hold (with Waiting on / Check after), backlog, done,
     or dropped. Use `task.sh` or GitHub to mark an issue `input-needed`. For a question without a card, Boss
     shows the `Waiting on:` line or the issue title and accepts a written answer.
