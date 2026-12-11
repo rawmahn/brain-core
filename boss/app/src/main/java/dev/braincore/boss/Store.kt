@@ -115,6 +115,35 @@ object Store {
     internal fun runsDays(ctx: Context): Int = prefs(ctx).getInt("runs_days", 1).takeIf { it in RUN_PERIODS } ?: 1
     internal fun setRunsDays(ctx: Context, days: Int) { prefs(ctx).edit().putInt("runs_days", days).apply() }
 
+    /** The decision feed from the `decisions` branch of home and every task repo, as last read (Decisions.kt). */
+    internal fun decisions(ctx: Context): List<DecisionEntry> =
+        runCatching { decisionsFromJson(prefs(ctx).getString("decisions", "[]").orEmpty()) }.getOrDefault(emptyList())
+
+    /** Re-read each repo's decisions/index.json; a repo without the branch has none, one that fails keeps its saved ones. */
+    internal suspend fun syncDecisions(ctx: Context): Pair<List<DecisionEntry>, String> {
+        val config = repo(ctx) to token(ctx)
+        val saved = decisions(ctx).groupBy { it.repo }
+        val warnings = mutableListOf<String>()
+        val byRepo = (listOf(repo(ctx)) + taskRepos(ctx).map { it.fullName }).distinct().associateWith { r ->
+            try {
+                readDecisionIndex(github(ctx, r).file("decisions/index.json", DECISIONS_BRANCH).text, r)
+            } catch (e: CancellationException) { throw e
+            } catch (e: GitHubHttpException) {
+                if (e.code == 404) emptyList() else { warnings += "$r: ${describe(e)}"; saved[r].orEmpty() }
+            } catch (e: Exception) { warnings += "$r: ${describe(e)}"; saved[r].orEmpty() }
+        }
+        if (config != (repo(ctx) to token(ctx))) throw CancellationException("Decisions configuration changed")
+        val merged = mergeDecisions(byRepo)
+        prefs(ctx).edit().putString("decisions", decisionsJson(merged)).apply()
+        return merged to warnings.joinToString("\n")
+    }
+
+    /** The Decisions tab's own workstream filter (same format as the task list's) and who decided. */
+    internal fun decisionsFilter(ctx: Context): Set<String> = prefs(ctx).getStringSet("decisions_filter", null)?.toSet().orEmpty()
+    internal fun setDecisionsFilter(ctx: Context, filter: Set<String>) { prefs(ctx).edit().putStringSet("decisions_filter", filter).apply() }
+    internal fun decisionsWho(ctx: Context): String = prefs(ctx).getString("decisions_who", "all").takeIf { it in DECISION_WHO } ?: "all"
+    internal fun setDecisionsWho(ctx: Context, who: String) { prefs(ctx).edit().putString("decisions_who", who).apply() }
+
     /** One run's full record (report, checks, links, issues). */
     internal suspend fun runDetail(ctx: Context, run: RunEntry): RunEntry {
         require(Regex("[a-z0-9-]+").matches(run.id)) { "Unexpected run id" }

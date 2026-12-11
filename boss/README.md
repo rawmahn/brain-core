@@ -2,7 +2,7 @@
 
 Android app and home-screen widget for your Brain's task queue: GitHub issues with status labels in your Brain repo and its task repos ([MANUAL.md](../MANUAL.md), "Tasks"). Answer decision cards, change statuses and watch your agents from the phone. No server: the app talks to the GitHub REST API with your own token.
 
-- **Tabs:** Tasks keeps the queue and decision cards; Activity shows what your agents did; Usage shows agent subscription limits.
+- **Tabs:** Tasks keeps the queue and decision cards; Activity shows what your agents did; Decisions shows what was decided; Usage shows agent subscription limits.
 - **Ask AI:** Tasks, task details, Activity and Usage offer Claude / ChatGPT. The chooser previews a short
   task or screen reference (title, repository and GitHub source link when available). It shares text to the
   selected official Android app. If sharing is unavailable, Boss copies the reference and opens that app,
@@ -18,6 +18,14 @@ Android app and home-screen widget for your Brain's task queue: GitHub issues wi
   to the task log, the evidence and the record itself. Runs recorded before records carried a title show the task's title
   from the tasks Boss has. A repo without a `runs` branch simply has no runs; one that fails to load keeps its saved runs with
   a warning. Same Contents permission as Usage; nothing is written.
+- **Decisions:** the feed of material decisions made by you, your collaborators and your agents, newest first, from
+  `decisions/index.json` on the `decisions` branch of home and every task repo (format below, "Decision feed"; agents and people
+  add to it with `task.sh decide`). Separate from Activity: runs are what agents did, decisions are what was decided. Each row:
+  date, who (`@login`, or a badge such as "PM agent" for `agent:pm`), repo and task, the decision, the why. An agent's
+  decision is there so you can see it and overturn it. A decision a later one replaced is struck through, with the newer one
+  under it. Tap a row to open its task in Boss; its links (card, spec, commit) are buttons on the row. Filters: the workstream
+  chips (the tab's own choice, it doesn't change the Tasks filter) and Everyone / People / Agents. A repo without a
+  `decisions` branch simply has none; one that fails to load keeps its saved decisions with a warning. Read-only.
 - **Usage:** Antigravity / Claude Code / Codex cards read a sanitized `usage.json` from the home repo's `agent-state` branch
   (format below) with the same Contents permission. Something on your agent machine writes it (a scheduled collector);
   Refresh in the app re-reads that snapshot and never polls providers from the phone. Each window shows the remaining
@@ -90,7 +98,7 @@ Android app and home-screen widget for your Brain's task queue: GitHub issues wi
 
 Besides the task system itself (labels, `Waiting on:` / `Check after:` lines, cards, `<!-- answer -->` /
 `<!-- question -->` comments, `claim/<n>` branches, `repos.yaml`, `workspace.yaml`, the `filter:` line of
-`workers.yaml`; all in [MANUAL.md](../MANUAL.md) and [`scripts/task.py`](../scripts/task.py)), two optional files:
+`workers.yaml`; all in [MANUAL.md](../MANUAL.md) and [`scripts/task.py`](../scripts/task.py)), three optional files:
 
 ### Run records
 
@@ -116,6 +124,25 @@ In `runs/<id>.json` only: `"report": "what the agent did, in markdown (up to 2,0
   `error`, `timeout` or `stopped`; a `running` run ten minutes past its `deadline` shows as lost.
 - Check `result`: `pass`, `fail`, `blocked` or `skip`. Only `https://` links are shown.
 - Never put logs, tokens or user data in a record: link to them.
+
+### Decision feed
+
+`decisions/index.json` on the `decisions` branch of any task repo, newest first (by `date`, then `recorded`).
+`task.sh decide` writes it, a new commit on that branch per decision; nobody builds on it.
+
+```json
+{"v": 1, "decisions": [{"id": "20261211-d0287e", "date": "2026-12-11",
+  "decision": "Export renders in parallel chunks", "why": "one or two sentences",
+  "by": "alex", "task": "site#38", "ws": ["video"],
+  "links": [{"label": "Card", "url": "https://..."}], "supersedes": "20261105-a1b2c3",
+  "recorded": "2026-12-11T11:01:10Z"}]}
+```
+
+- `decision`: the outcome, one plain line (up to 200 characters); `why`: up to 600.
+- `by`: the GitHub login of the person who decided, or `agent:<role>` (`agent:pm`, `agent:autopilot`) when an agent decided itself.
+- `task`, `ws`, `links`, `supersedes` are optional. `task` is the task it came from (`81` or `<repo>#81`, the repo's
+  `repos.yaml` name); `ws` the workstreams besides the repo itself; `supersedes` the `id` of the earlier decision it replaces.
+- Only `https://` links are shown. Entries without an `id` or a `decision` are skipped.
 
 ### Usage snapshot
 

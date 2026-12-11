@@ -32,7 +32,7 @@ private fun overviewAgo(iso: String, now: Long): String = millis(iso).takeIf { i
 internal fun OverviewNavigation(selected: String, onSelect: (String) -> Unit) {
     Surface(tonalElevation = 2.dp) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            listOf("Tasks", "Activity", "Usage").forEach { tab ->
+            listOf("Tasks", "Activity", "Decisions", "Usage").forEach { tab ->
                 TextButton(onClick = { onSelect(tab) }) {
                     Text(tab, fontWeight = if (selected == tab) FontWeight.Bold else FontWeight.Normal,
                         color = if (selected == tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)

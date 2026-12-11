@@ -135,6 +135,7 @@ private fun Root(open: MutableState<String?>) {
                     when (tab) {
                         "Activity" -> ActivityScreen(onSettings = { settings = true })
                         "Usage" -> UsageScreen(onSettings = { settings = true })
+                        "Decisions" -> DecisionsScreen(onOpenTask = { open.value = it }, onSettings = { settings = true })
                         else -> ListScreen(
                             onOpen = { open.value = it },
                             onSettings = { settings = true },
