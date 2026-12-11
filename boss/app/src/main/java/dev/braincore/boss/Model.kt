@@ -117,6 +117,19 @@ fun currentCard(issue: Issue, comments: List<Comment>): Card? {
     return Card(issue.waitingOn.ifBlank { issue.title }, emptyList(), "", "")
 }
 
+/**
+ * Whom a reply to the current card hands the task back to: the author of the latest card, when that is someone other
+ * than the owner [me] (a collaborator who assigned the issue to the owner for the answer). Null when the owner's own
+ * agents asked (they post as the owner), when there is no card, when the author is a bot, or when [me] is unknown:
+ * then the assignees stay as they are.
+ */
+fun handBackTo(comments: List<Comment>, me: String): String? {
+    if (me.isBlank()) return null
+    val author = comments.lastOrNull { it.kind == "card" }?.author?.trim().orEmpty()
+    if (author.isEmpty() || author.endsWith("[bot]") || author.equals(me.trim(), ignoreCase = true)) return null
+    return author
+}
+
 fun stripStatusLines(body: String): String =
     body.replace(Regex("(?m)^(Waiting on|Check after):.*\\n?"), "").trimStart('\n')
 
