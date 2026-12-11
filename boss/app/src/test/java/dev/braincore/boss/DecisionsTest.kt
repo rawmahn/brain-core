@@ -65,6 +65,9 @@ class DecisionsTest {
         assertEquals("alex/studio#38", decisionTaskKey(f.getValue("20261211-cccccc"), home, repos))
         assertEquals("alex/studio#38", decisionTaskKey(f.getValue("20261105-dddddd"), home, repos)) // a bare number in JSON
         assertNull(decisionTaskKey(f.getValue("20261201-aaaaaa"), home, repos))
+        assertEquals("studio#38", decisionWhere(f.getValue("20261211-cccccc"), "alex/studio#38"))
+        assertEquals("brain #109", decisionWhere(f.getValue("20261211-d0287e"), "109"))
+        assertEquals("brain", decisionWhere(f.getValue("20261201-aaaaaa"), null))
     }
 
     @Test fun filtersByWorkstreamAndWho() {

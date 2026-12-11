@@ -90,6 +90,13 @@ internal fun decisionTaskKey(d: DecisionEntry, home: String, repos: List<TaskRep
     return taskKey(if (repo.isBlank() || repo.equals(home, ignoreCase = true)) "" else repo, n)
 }
 
+/** Where it belongs: `studio#42` (the task names its repo), `brain #36` for a home task, else the repo's name. */
+internal fun decisionWhere(d: DecisionEntry, taskKey: String?): String = when {
+    taskKey == null -> d.repo.substringAfter('/')
+    '#' in taskKey -> refOf(taskKey)
+    else -> listOf(d.repo.substringAfter('/'), refOf(taskKey)).filter { it.isNotBlank() }.joinToString(" ")
+}
+
 /** Who decided: everyone, people only, or agents only. */
 internal val DECISION_WHO = listOf("all", "people", "agents")
 
@@ -181,7 +188,7 @@ internal fun DecisionsContent(
                                 Text(d.who(), Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer)
                             } else Text(d.who(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            Text(listOf(d.repo.substringAfter('/'), taskKey?.let { refOf(it) }.orEmpty()).filter { it.isNotBlank() }.joinToString(" "),
+                            Text(decisionWhere(d, taskKey),
                                 style = MaterialTheme.typography.labelMedium, color = dim)
                         }
                         Text(d.decision, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
